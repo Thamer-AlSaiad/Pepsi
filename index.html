@@ -3,121 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سجل الكولا</title>
-<meta name="claude:search" content="سجل يومي مشترك لمن اشترى الكولا ودفع ثمنها بين مجموعة أصدقاء. تختار التاريخ ثم تضغط على اسم من دفع، فيُحفظ للجميع مع مجموع لكل شخص ومن عليه الدور التالي. تصميم أحمر وأسود بطابع علب المشروبات الغازية. Cola purchase log, shared payment tracker, who paid today.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#140606);--ink:light-dark(#1a0d0d,#fbeaea);--red:#d4121e;--deep:#7a0a10;--soft:light-dark(#fbe9ea,#2a0d0f);--line:light-dark(#ecd2d4,#3e1a1d);--mut:light-dark(#6e5658,#c9a9ab)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,sans-serif;overflow-x:clip}
-header{background:var(--red);color:#fff;padding:28px 16px 90px;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0}
-.w{max-width:1000px;margin:0 auto;padding:0 16px}
-header .w{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-weight:900}
-header p{margin:6px 0 0;opacity:.9}
-.can{width:84px;height:140px;flex:none}
-main .w{display:grid;gap:22px;margin-top:-60px;position:relative;z-index:2}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #7a0a1018}
-h2{font-size:22px;margin:0 0 12px;font-weight:900}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
-.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--red);background:var(--bg);color:var(--ink);font-weight:700;padding:8px 14px}
-button:focus-visible,input:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
-.names button{font-size:20px;padding:14px 8px}
-.names button.on{background:var(--red);color:#fff}
-.ghost{border-color:var(--line);color:var(--mut);font-weight:500}
-#status{color:var(--mut);font-size:14px;min-height:1.5em;margin-top:10px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
-.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0}
-.bar i{display:block;height:22px;background:var(--red);border-radius:6px;min-width:3px;transition:width .4s}
-.bar b{text-align:start}.bar span{font-weight:700}
-.next{background:var(--deep);color:#fff;border-radius:14px;padding:14px 16px;margin-top:14px}
-.next strong{font-size:26px;font-weight:900}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-li:last-child{border:0}
-li .d{color:var(--mut)}li .n{font-weight:700}
-.empty{color:var(--mut)}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 16px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
+<title>سجل الكولا</title>
 </head>
 <body>
 <header><div class="w">
-<div><h1>مين اشترى الكولا اليوم؟</h1><p>اختار اليوم واضغط على اسم اللي دفع. السجل محفوظ ومشترك للكل.</p></div>
+<div><h1>مين اشترى الكولا؟</h1><p>سجل يومي لمين دفع حق الكولا بين الشباب.</p></div>
 <svg class="can" viewBox="0 0 84 140" aria-hidden="true"><rect x="8" y="10" width="68" height="124" rx="12" fill="#fff"/><rect x="14" y="4" width="56" height="12" rx="5" fill="#e8c9cb"/><rect x="8" y="40" width="68" height="60" fill="#140606"/><path d="M8 70c20-18 48 18 68 0" stroke="#fff" stroke-width="5" fill="none"/><circle cx="42" cy="22" r="3" fill="#7a0a10"/></svg>
 </div></header>
 <main><div class="w">
-<section class="card">
-<h2>تسجيل الدفع</h2>
-<div class="row"><label for="day">التاريخ:</label><input type="date" id="day"><button class="ghost" id="today">اليوم</button></div>
-<div class="names" id="names"></div>
-<div class="row" style="margin-top:12px"><button class="ghost" id="clear">مسح تسجيل هذا اليوم</button></div>
-<div id="status">جاري التحميل…</div>
-</section>
+<section class="card today" id="today">جاري التحميل…</section>
 <div class="grid2">
 <section class="card"><h2>مين دفع كم مرة</h2><div id="bars"></div><div class="next" id="next"></div></section>
-<section class="card"><h2>السجل</h2><ul id="log"><li class="empty">لا يوجد تسجيلات بعد</li></ul></section>
+<section class="card"><h2>السجل</h2><ul id="log"><li class="empty">جاري التحميل…</li></ul></section>
 </div>
 </div></main>
-<footer>سجل الكولا · حمزة · منعم · مصون · تامر · ناطور</footer>
+<footer>حمزة · منعم · مصون · تامر · ناطور · <a href="admin.html" style="color:inherit">لوحة التسجيل</a></footer>
+<script src="common.js"></script>
 <script>
 {
-const NAMES=["حمزة","منعم","مصون","تامر","ناطور"];
-const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pad=n=>String(n).padStart(2,"0");
-const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const fmt=s=>{const[y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1,d);return DAYS[dt.getDay()]+" "+d+"/"+m+"/"+y};
-let rows={},db=null,busy=false;
-$("day").value=todayStr();
-$("names").innerHTML=NAMES.map(n=>`<button data-n="${n}">${n}</button>`).join("");
-function render(){
-  const day=$("day").value,cur=rows[day]?.buyer;
-  for(const b of $("names").children)b.classList.toggle("on",b.dataset.n===cur);
-  $("clear").hidden=!cur;
-  const cnt=Object.fromEntries(NAMES.map(n=>[n,0]));
-  for(const r of Object.values(rows))if(r.buyer in cnt)cnt[r.buyer]++;
-  const max=Math.max(1,...Object.values(cnt));
-  $("bars").innerHTML=NAMES.map(n=>`<div class="bar"><b>${n}</b><i style="width:${cnt[n]/max*100}%"></i><span>${cnt[n]}</span></div>`).join("");
-  const min=Math.min(...Object.values(cnt));
-  const due=NAMES.filter(n=>cnt[n]===min);
-  $("next").innerHTML=`الدور على: <strong>${due.join(" أو ")}</strong><div style="opacity:.85;font-size:14px">أقل واحد دافع (${min} ${min===1?"مرة":"مرات"})</div>`;
-  const list=Object.entries(rows).sort((a,b)=>b[0].localeCompare(a[0]));
-  $("log").innerHTML=list.length?list.map(([d,r])=>`<li><span class="d">${esc(fmt(d))}</span><span class="n">${esc(r.buyer)}</span></li>`).join(""):`<li class="empty">لا يوجد تسجيلات بعد</li>`;
-}
-render();
-$("day").addEventListener("change",render);
-$("today").addEventListener("click",()=>{$("day").value=todayStr();render()});
-async function save(buyer){
-  if(!db){$("status").textContent="الحفظ غير متاح — لازم تكون مسجل دخول وعندك صلاحية تعديل.";return}
-  const day=$("day").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||busy)return;
-  busy=true;$("status").textContent="جاري الحفظ…";
+async function refresh(){
   try{
-    if(buyer)await db.doc("purchases/"+day).set({buyer,date:day,at:Date.now()});
-    else await db.doc("purchases/"+day).delete();
-    $("status").textContent=buyer?`تم: ${buyer} دفع يوم ${fmt(day)}`:"تم مسح التسجيل";
-  }catch(e){$("status").textContent="ما زبط الحفظ: يمكن ما عندك صلاحية تعديل."}
-  busy=false;
+    const{data}=await loadData();
+    const t=data.purchases[todayStr()];
+    $("today").innerHTML=t?`اليوم (${esc(fmt(todayStr()))}) اشترى الكولا: <strong>${esc(t)}</strong>`:`اليوم (${esc(fmt(todayStr()))}) لسا ما حدا سجل.`;
+    renderStats(data.purchases);
+  }catch(e){$("today").textContent="ما قدرنا نحمل السجل، جرب بعد شوي."}
 }
-$("names").addEventListener("click",e=>{const b=e.target.closest("button");if(b)save(b.dataset.n)});
-$("clear").addEventListener("click",()=>save(null));
-const t=setTimeout(()=>{$("status").textContent="التحميل بطيء… تأكد من الاتصال."},10000);
-claude.use("db").then(d=>{
-  db=d;
-  if(!db){clearTimeout(t);$("status").textContent="سجل دخول حتى تشوف السجل وتحفظ.";return}
-  db.collection("purchases").onSnapshot(s=>{
-    clearTimeout(t);rows={};
-    for(const x of s.docs){const v=x.data();if(v&&NAMES.includes(v.buyer))rows[x.id]={buyer:v.buyer}}
-    if(!busy)$("status").textContent="جاهز — آخر تحديث مباشر";
-    render();
-  },()=>{clearTimeout(t);$("status").textContent="ما قدرنا نقرأ السجل."});
-});
+refresh();
+setInterval(refresh,60000);
 }
 </script>
 </body>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>لوحة تسجيل الكولا</title>
+</head>
+<body>
+<header><div class="w">
+<div><h1>لوحة التسجيل</h1><p>سجل مين دفع كل يوم. <a href="./">الموقع العام</a></p></div>
+<svg class="can" viewBox="0 0 84 140" aria-hidden="true"><rect x="8" y="10" width="68" height="124" rx="12" fill="#fff"/><rect x="14" y="4" width="56" height="12" rx="5" fill="#e8c9cb"/><rect x="8" y="40" width="68" height="60" fill="#140606"/><path d="M8 70c20-18 48 18 68 0" stroke="#fff" stroke-width="5" fill="none"/><circle cx="42" cy="22" r="3" fill="#7a0a10"/></svg>
+</div></header>
+<main><div class="w">
+<section class="card" id="login">
+<h2>تسجيل الدخول</h2>
+<p>الصق مفتاح GitHub (Personal access token) اللي إله صلاحية كتابة على المستودع. بينحفظ بهذا المتصفح بس.</p>
+<form class="row" id="lf"><input type="password" id="tok" placeholder="github_pat_…" autocomplete="current-password" required><button>دخول</button></form>
+<div class="status" id="ls"></div>
+</section>
+<section class="card" id="panel" hidden>
+<h2>تسجيل الدفع</h2>
+<div class="row"><label for="day">التاريخ:</label><input type="date" id="day"><button class="ghost" id="tday">اليوم</button></div>
+<div class="names" id="names"></div>
+<div class="row" style="margin-top:12px"><button class="ghost" id="clear">مسح تسجيل هذا اليوم</button><button class="ghost" id="out">تسجيل خروج</button></div>
+<div class="status" id="status"></div>
+</section>
+<div class="grid2">
+<section class="card"><h2>مين دفع كم مرة</h2><div id="bars"></div><div class="next" id="next"></div></section>
+<section class="card"><h2>السجل</h2><ul id="log"><li class="empty">جاري التحميل…</li></ul></section>
+</div>
+</div></main>
+<footer>التغييرات بتظهر بالموقع العام خلال دقيقة تقريباً.</footer>
+<script src="common.js"></script>
+<script>
+{
+const KEY="cola-token";
+let token=null,data={purchases:{}},sha=null,busy=false;
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+$("day").value=todayStr();
+$("names").innerHTML=NAMES.map(n=>`<button data-n="${n}">${n}</button>`).join("");
+function render(){
+  const cur=data.purchases[$("day").value];
+  for(const b of $("names").children){b.classList.toggle("on",b.dataset.n===cur);b.disabled=busy}
+  $("clear").hidden=!cur;
+  renderStats(data.purchases);
+}
+async function login(t){
+  $("ls").textContent="جاري التحقق…";
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Authorization:"Bearer "+t}});
+    const j=await r.json();
+    if(!r.ok||!j.permissions?.push)throw 0;
+    token=t;put(KEY,t);
+    ({data,sha}=await loadData(token));
+    $("login").hidden=true;$("panel").hidden=false;$("status").textContent="جاهز";
+    render();
+  }catch(e){put(KEY,null);$("ls").textContent="المفتاح غلط أو ما إله صلاحية كتابة على المستودع."}
+}
+async function save(name){
+  const day=$("day").value;
+  if(busy||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+  busy=true;render();$("status").textContent="جاري الحفظ…";
+  for(let i=0;i<3;i++){
+    try{
+      ({data,sha}=await loadData(token));
+      if(name)data.purchases[day]=name;else delete data.purchases[day];
+      const sorted=Object.fromEntries(Object.entries(data.purchases).sort());
+      const body=JSON.stringify({purchases:sorted},null,2)+"\n";
+      const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`,{method:"PUT",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},
+        body:JSON.stringify({message:name?`${day}: ${name}`:`${day}: مسح`,content:b64enc(body),sha,branch:BRANCH})});
+      if(r.status===409||r.status===422)continue;
+      if(!r.ok)throw r.status;
+      sha=(await r.json()).content.sha;
+      $("status").textContent=name?`تم: ${name} دفع يوم ${fmt(day)}`:"تم مسح التسجيل";
+      busy=false;render();return;
+    }catch(e){break}
+  }
+  $("status").textContent="ما زبط الحفظ، جرب مرة ثانية.";
+  busy=false;try{({data,sha}=await loadData(token))}catch{}render();
+}
+$("lf").addEventListener("submit",e=>{e.preventDefault();login($("tok").value.trim())});
+$("names").addEventListener("click",e=>{const b=e.target.closest("button");if(b)save(b.dataset.n)});
+$("clear").addEventListener("click",()=>save(null));
+$("day").addEventListener("change",render);
+$("tday").addEventListener("click",()=>{$("day").value=todayStr();render()});
+$("out").addEventListener("click",()=>{put(KEY,null);location.reload()});
+const saved=get(KEY);
+if(saved)login(saved);
+loadData().then(r=>{if(!token){data=r.data;renderStats(data.purchases)}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
